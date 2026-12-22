@@ -1,15 +1,4 @@
-
-seed = 133365207  
-randomness = dict(seed=seed)
-
-custom_hooks = [
-    dict(type='SavePredictionHook', 
-         taskset='trainval',
-         save_name='default',
-         dataset_path='/path/to/save/',  
-         save_semantic=False, 
-         submit_panoptic=False),
-]
+randomness = dict(seed=133365207)
 
 custom_imports = dict(
     imports=[
@@ -24,6 +13,5 @@ custom_imports = dict(
         'datasets.transforms.loading',
         'datasets.transforms.formating',
         'datasets.transforms.transforms_3d',
-        'hooks.prediction_hook',
     ],
-    allow_failed_imports=False) 
+    allow_failed_imports=False)

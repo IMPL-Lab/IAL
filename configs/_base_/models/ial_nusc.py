@@ -1,6 +1,3 @@
-data_root = 'data/nuscenes_full/'
-
-dataset_type = 'NuScenesSegDataset'
 data_prefix = dict(
     pts='samples/LIDAR_TOP',
     pts_semantic_mask='',
@@ -11,11 +8,6 @@ data_prefix = dict(
     CAM_BACK='samples/CAM_BACK',
     CAM_BACK_RIGHT='samples/CAM_BACK_RIGHT',
     CAM_BACK_LEFT='samples/CAM_BACK_LEFT')
-class_names = [
-    'car', 'truck', 'construction_vehicle', 'bus', 'trailer', 'barrier',
-    'motorcycle', 'bicycle', 'pedestrian', 'traffic_cone'
-]
-metainfo = dict(classes=class_names)
 
 use_intensity = True
 vfe_inchannel = 6 if use_intensity else 5
@@ -154,36 +146,6 @@ test_pipeline = [
         )
 ]
 
-train_dataloader = dict(
-    batch_size=2,
-    num_workers=1,
-    persistent_workers=True,
-    sampler=dict(type='DefaultSampler', shuffle=True),
-    dataset=dict(
-        type=dataset_type,
-        data_root=data_root,
-        data_prefix=data_prefix,
-        ann_file='nuscenes_infos_train.pkl',
-        pipeline=train_pipeline,
-        test_mode=False),
-)
-
-test_dataloader = dict(
-    batch_size=2,
-    num_workers=1,
-    persistent_workers=True,
-    sampler=dict(type='DefaultSampler', shuffle=False),
-    dataset=dict(
-        type=dataset_type,
-        data_root=data_root,
-        data_prefix=data_prefix,
-        ann_file='nuscenes_infos_val.pkl',
-        pipeline=test_pipeline,
-        test_mode=True)
-)
-
-val_dataloader = test_dataloader 
-
 enable_sync_bn = False
 if enable_sync_bn:
     vfe_norm_cfg = dict(type='SyncBN', eps=1e-3, momentum=0.01)
@@ -317,34 +279,11 @@ model = dict(
 ) 
 
 # -------------------------- evaluation -------------------------- #
-val_evaluator = dict(
+test_evaluator = dict(
     type='_PanopticSegMetric',
     thing_class_inds=thing_class, 
     stuff_class_inds=stuff_class,  
     min_num_points=15,
     id_offset=1000,  
     dataset_type='nuscenes',
-    learning_map_inv=dict({ 
-        0: 10,
-        1: 11,
-        2: 15,
-        3: 18,
-        4: 20,
-        5: 30,
-        6: 31,
-        7: 32,
-        8: 40,
-        9: 44,
-        10: 48,
-        11: 49,
-        12: 50,
-        13: 51,
-        14: 70,
-        15: 71,
-        16: 72,
-        17: 80,
-        18: 81,
-        19: 0
-    }))
-
-test_evaluator = val_evaluator
+)

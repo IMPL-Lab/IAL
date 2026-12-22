@@ -75,6 +75,7 @@ class IAL(_P3Former):
         B, N, C, H, W = imgs.size()
         img_feats = self.img_backbone(imgs.view(B * N, C, H, W))
         img_feats = img_feats[0].view(B, N, *img_feats[0].shape[1:])
+        self.on_image_features(batch_inputs, batch_data_samples, img_feats, pois, poi_masks)
         img_feats_list = [img_feats[bs] for bs in range(B)]
         
         pimg_feats, _ = multi_apply(self.extract_aligned_imgfeat, pois, poi_masks, batch_data_samples, img_feats_list)
@@ -83,6 +84,9 @@ class IAL(_P3Former):
         batch_inputs['img_features'] = vimg_feats
         
         return voxel_features, hm_outputs
+
+    def on_image_features(self, batch_inputs, samples, features, pixels, masks):
+        """Optional supervision at the same pixels used for camera fusion."""
 
     def loss(self, batch_inputs_dict, batch_data_samples):
         x, hm_outputs = self.extract_feat(batch_inputs_dict, batch_data_samples)

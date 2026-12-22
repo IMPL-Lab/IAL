@@ -1,11 +1,12 @@
-CONFIG_FILE='configs/nuscenes/IAL_nusc_train_4xb2.py'
-CKPT_PATH='checkpoints/ial_nusc_val/epoch_83.pth'
-GPUS=2
-NNODES=1
-NODE_RANK=${NODE_RANK:-0}
-PORT=${PORT:-29503}
-MASTER_ADDR=10044
-
-PYTHONPATH="$(dirname $0)":$PYTHONPATH \
-CUDA_VISIBLE_DEVICES=0,1 python -m torch.distributed.launch --nnodes=$NNODES --node_rank=0 --master_addr=127.10.29.1 --nproc_per_node=$GPUS --master_port=$MASTER_ADDR \
- scripts/test.py $CONFIG_FILE $CKPT_PATH --launcher pytorch
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+export PYTHONPATH="$PWD:${PYTHONPATH:-}" NO_ALBUMENTATIONS_UPDATE=1 XFORMERS_DISABLED=1
+if (( $# < 2 || $# > 3 )); then
+    echo "Usage: bash 2-val.sh {singapore|rainy|night} {swiftnet|dinov2-b|dinov2-l} [epoch]" >&2
+    exit 2
+fi
+args=()
+if (( $# == 3 )); then args=(--epoch "$3"); fi
+torchrun --nproc_per_node="${GPUS:-4}" --master_port="${PORT:-29503}" \
+    scripts/uda.py test "$1" "$2" "${args[@]}"

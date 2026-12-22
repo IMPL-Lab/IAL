@@ -1,0 +1,21 @@
+source = 'USA'
+target = 'SG'
+source_epochs = 6
+source_steps_per_epoch = 1961
+target_size = 12435
+target_per_gpu = 2
+things = [1, 2, 3, 4, 5, 6, 7, 8, 10]
+source_intensity_jitter = True
+ground_cache = 'work_dirs/ground/SG'
+adaptation = dict(
+    decay=0.9996,
+    freeze_bn=True,
+    brightness_max=0.5,
+    sensor_radius=1.5,
+    class_pairs=[(2, 6)],
+    ground_classes=[13],
+    dark_threshold=75,
+    cross_modal=True,
+    margins=(0.3, 0.5),
+    intensity_probability=0.7,
+)

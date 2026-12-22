@@ -228,12 +228,16 @@ class IALHead(_P3FormerHead):
 
             
             queries = self.query_update(i, queries, insQ_feat, mask_preds)
+            self.on_query_update(batch_data_samples, queries, i)
             class_preds, mask_preds, pos_mask_preds = multi_apply(self.pa_seg_single, queries, mm_pe_features, mm_pes, layer=i+1)
             class_preds_buffer.append(class_preds)
             mask_preds_buffer.append(mask_preds)
             pos_mask_preds_buffer.append(pos_mask_preds)
         return class_preds_buffer, mask_preds_buffer, pos_mask_preds_buffer, sem_preds
     
+    def on_query_update(self, samples, queries, layer):
+        """Optional supervision on intermediate decoder queries."""
+
     def fuse_mm_features(self, lidar_pe_features, img_pe_features, fuse_layer=None):
         mm_features = fuse_layer(torch.cat([lidar_pe_features, img_pe_features], dim=1))
         return mm_features, None
